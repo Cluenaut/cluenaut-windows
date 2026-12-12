@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/spike/">
+    <Project Path="spike/Cluenaut.CaptureSpike/Cluenaut.CaptureSpike.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Cluenaut.Capture/Cluenaut.Capture.csproj" />
+    <Project Path="src/Cluenaut.Shared/Cluenaut.Shared.csproj" />
+    <Project Path="src/Cluenaut.Tray/Cluenaut.Tray.csproj" />
+    <Project Path="src/Cluenaut.Window/Cluenaut.Window.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cluenaut.Capture.Tests/Cluenaut.Capture.Tests.csproj" />
+    <Project Path="tests/Cluenaut.Tray.Tests/Cluenaut.Tray.Tests.csproj" />
+  </Folder>
+</Solution>

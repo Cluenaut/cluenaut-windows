@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0-windows10.0.19041": {
+      "SkiaSharp": {
+        "type": "Transitive",
+        "resolved": "4.158.0",
+        "contentHash": "EcQW2hYO9N23HaU3JbuqLJOsowxt9uJBBTUvQK9hNvs+sJOz17IBE6gpd5L8R6RcbvalbuRtI4WslZSfS/edVQ==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "4.158.0"
+        }
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "4.158.0",
+        "contentHash": "7+7mqPOFD8oINjuVHS358PpOX2yERNnBZbQDFhPeHxEYLpOmMEaO+k7XzKdhPEUiPRZtLvf3RmG1xJRaAaEUZw=="
+      },
+      "cluenaut.capture": {
+        "type": "Project",
+        "dependencies": {
+          "Cluenaut.Shared": "[1.0.0, )",
+          "SkiaSharp": "[4.158.0, 4.158.0]"
+        }
+      },
+      "cluenaut.shared": {
+        "type": "Project"
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the tray process and the window process have in common: no UI and no native code. -->
+</Project>

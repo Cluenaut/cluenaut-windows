@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="512" height="512">
+  <!-- badge: navy disc, orange ring -->
+  <circle cx="16" cy="16" r="16" fill="#18283B"/>
+  <circle cx="16" cy="16" r="14" fill="none" stroke="#D95326" stroke-width="2.6"/>
+  <!-- helmet and visor, which is also the magnifier's lens -->
+  <circle cx="16" cy="14" r="9.8" fill="#F5F2E9"/>
+  <circle cx="16" cy="14" r="6.4" fill="#18283B"/>
+  <circle cx="16" cy="14" r="2.7" fill="#EAA928"/>
+  <!-- magnifier handle -->
+  <rect x="12.7" y="21.5" width="6.6" height="10.5" rx="2.4" fill="#D95326" stroke="#18283B" stroke-width="1.4"/>
+</svg>

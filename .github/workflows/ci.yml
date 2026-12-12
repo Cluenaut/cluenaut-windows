@@ -1,0 +1,153 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    # A tag such as v1.2.0 names the version of the package.
+    tags: ['v*']
+  pull_request:
+  schedule:
+    # Mondays, so that a new advisory shows up even when nothing is pushed.
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+# A newer push replaces a stale run, except for a tag: a release build is never cancelled. The event is in the
+# group so that the Monday advisory scan is not cancelled by a push to main.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  windows:
+    # WinUI 3 and the capture APIs need Windows.
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      # The lock files are committed: fail if a package would resolve differently.
+      - run: dotnet restore --locked-mode
+
+      - run: dotnet build -c Release --no-restore
+
+      - run: dotnet test -c Release --no-build
+
+      # `dotnet list package` exits 0 whatever it finds, so look for its warning.
+      - name: Check the packages for known vulnerabilities
+        shell: pwsh
+        run: |
+          $report = dotnet list package --vulnerable --include-transitive | Out-String
+          Write-Host $report
+          if ($report -match 'has the following vulnerable packages') { exit 1 }
+
+  package:
+    # The scheduled run only looks for new advisories.
+    if: github.event_name != 'schedule'
+    needs: windows
+    runs-on: windows-latest
+    permissions:
+      # To create the release of a tag. The other jobs only read.
+      contents: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+
+      - run: dotnet restore --locked-mode
+
+      # The version of a tag, or 0.0.0 and the run number for any other build, which is never a release.
+      - name: Find the version
+        id: version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -match '^refs/tags/v(\d+\.\d+\.\d+)$') { $version = $Matches[1] }
+          elseif ($env:GITHUB_REF_TYPE -eq 'tag') { throw "The tag $env:GITHUB_REF_NAME is not v<major>.<minor>.<patch>." }
+          else { $version = "0.0.0.$env:GITHUB_RUN_NUMBER" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      # One folder: the tray program, with the window process beside it.
+      - name: Publish
+        run: dotnet publish src/Cluenaut.Tray -c Release --no-restore -p:Version=${{ steps.version.outputs.version }} -p:DebugType=none -p:DebugSymbols=false -o publish
+
+      # Debug files only add size; the native one of SkiaSharp is 96 MB for each architecture.
+      - name: Remove the debug files
+        shell: pwsh
+        run: Get-ChildItem publish -Recurse -Filter *.pdb | Remove-Item
+
+      # A build tool, not a package: pinned to 6.4.3 (the last release before 6.5's commercial-license policy),
+      # fetched from Inno Setup's own GitHub release and checked against its SHA-256. Its output file name is
+      # the one the app looks for in a release (AppUpdate.SetupName).
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_4_3/innosetup-6.4.3.exe'
+          $expectedHash = 'f3c42116542c4cc57263c5ba6c4feabfc49fe771f2f98a79d2f7628b8762723b'
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.4.3.exe'
+          $innoDir = Join-Path $env:RUNNER_TEMP 'innosetup-6.4.3'
+          Invoke-WebRequest -Uri $url -OutFile $setup
+          $actualHash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          if ($actualHash -ne $expectedHash) { throw "Unexpected Inno Setup hash: $actualHash" }
+          $install = Start-Process -FilePath $setup -ArgumentList "/CURRENTUSER /SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$innoDir`"" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Inno Setup 6.4.3 installer exited with $($install.ExitCode)." }
+          $iscc = Join-Path $innoDir 'ISCC.exe'
+          Write-Host "Using $iscc"
+          $output = & $iscc installer/Cluenaut.iss "/DAppVersion=${{ steps.version.outputs.version }}" /DPublishDir=../publish /DOutputDir=../package 2>&1
+          $exitCode = $LASTEXITCODE
+          $output | Out-Host
+          if ($exitCode -ne 0) { throw 'The installer could not be built.' }
+          if (-not ($output -match 'Compiler engine version: Inno Setup 6\.4\.3\b')) { throw 'Expected Inno Setup 6.4.3.' }
+
+      # The zip stays for those who prefer it; each file has a checksum beside it.
+      - name: Zip and checksum
+        shell: pwsh
+        run: |
+          $name = "Cluenaut-${{ steps.version.outputs.version }}-win-x64.zip"
+          Compress-Archive -Path publish/* -DestinationPath "package/$name"
+          foreach ($file in Get-ChildItem package -File | Where-Object { $_.Extension -in '.zip', '.exe' }) {
+            $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+            # The format of sha256sum, so that `sha256sum -c` reads it: LF line ending, which Out-File would not write.
+            [IO.File]::WriteAllText("$($file.FullName).sha256", "$hash  $($file.Name)`n")
+            Get-Content "$($file.FullName).sha256"
+          }
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Cluenaut-${{ steps.version.outputs.version }}-win-x64-setup
+          path: |
+            package/*.exe
+            package/*.exe.sha256
+          if-no-files-found: error
+
+      - name: Upload portable artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Cluenaut-${{ steps.version.outputs.version }}-win-x64-portable
+          path: |
+            package/*.zip
+            package/*.zip.sha256
+          if-no-files-found: error
+
+      # For a tag only: the installer, the zip and their checksums, on a release that stays after the artifact expires.
+      - name: Create the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$env:GITHUB_REF_NAME" (Get-ChildItem package/*).FullName --repo "$env:GITHUB_REPOSITORY" --title "Cluenaut ${{ steps.version.outputs.version }}" --generate-notes --verify-tag

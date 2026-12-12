@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="167 112 466 466" width="1024" height="1024">
+  <defs>
+    
+    <style>
+      .bg { fill: #F5F2E9; }
+      .navy { fill: #18283B; }
+      .navy-stroke { stroke: #18283B; }
+      .orange { fill: #D95326; }
+      .gold { fill: #EAA928; }
+      .teal { fill: #2E7D85; }
+      .cream { fill: #F5F2E9; }
+      .white { fill: #FFFFFF; }
+    </style>
+
+    
+    <clipPath id="badgeClip">
+      <circle cx="400" cy="330" r="188" />
+    </clipPath>
+
+    
+    <clipPath id="visorClip">
+      <circle cx="400" cy="340" r="96" />
+    </clipPath>
+  </defs>
+
+  
+
+  
+  <g fill="none" stroke="#18283B" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+    
+    <path d="M 190 165 L 190 130 Q 190 115 205 115 L 240 115" />
+    
+    <path d="M 560 115 L 595 115 Q 610 115 610 130 L 610 165" />
+    
+    <path d="M 190 495 L 190 530 Q 190 545 205 545 L 240 545" />
+    
+    <path d="M 560 545 L 595 545 Q 610 545 610 530 L 610 495" />
+  </g>
+
+  
+  <circle cx="400" cy="330" r="218" class="navy" />
+  <circle cx="400" cy="330" r="204" class="orange" />
+  <circle cx="400" cy="330" r="188" class="navy" />
+
+  
+  <g clip-path="url(#badgeClip)">
+    
+    
+    <path d="M 400 162 Q 400 177 415 177 Q 400 177 400 192 Q 400 177 385 177 Q 400 177 400 162 Z" class="gold" />
+    
+    <path d="M 498 188 Q 498 201 511 201 Q 498 201 498 214 Q 498 201 485 201 Q 498 201 498 188 Z" class="cream" />
+    
+    <path d="M 244 335 Q 244 349 258 349 Q 244 349 244 363 Q 244 349 230 349 Q 244 349 244 335 Z" class="gold" />
+    
+    <path d="M 556 335 Q 556 349 570 349 Q 556 349 556 363 Q 556 349 542 349 Q 556 349 556 335 Z" class="gold" />
+    
+    <path d="M 272 412 Q 272 425 285 425 Q 272 425 272 438 Q 272 425 259 425 Q 272 425 272 412 Z" class="cream" />
+
+    
+    <path d="M 275 525 C 280 462, 325 445, 400 445 C 475 445, 520 462, 525 525 Z" class="cream" stroke="#18283B" stroke-width="8" />
+    
+    <path d="M 435 448 C 485 455, 515 475, 522 525 L 455 525 C 455 490, 445 468, 435 448 Z" class="gold" />
+    
+    <path d="M 320 465 L 335 520" stroke="#18283B" stroke-width="6" stroke-linecap="round" />
+    <path d="M 480 465 L 465 520" stroke="#18283B" stroke-width="6" stroke-linecap="round" />
+
+    
+    <path d="M 328 438 Q 400 468 472 438 L 466 456 Q 400 486 334 456 Z" class="orange" stroke="#18283B" stroke-width="6" stroke-linejoin="round" />
+    <path d="M 336 426 Q 400 454 464 426 L 468 440 Q 400 468 332 440 Z" class="gold" stroke="#18283B" stroke-width="6" stroke-linejoin="round" />
+
+    
+    
+    <line x1="274" y1="315" x2="274" y2="255" stroke="#F5F2E9" stroke-width="7" stroke-linecap="round" />
+    <circle cx="274" cy="248" r="7" class="navy" stroke="#F5F2E9" stroke-width="5" />
+    
+    <line x1="526" y1="315" x2="526" y2="255" stroke="#F5F2E9" stroke-width="7" stroke-linecap="round" />
+    <circle cx="526" cy="248" r="7" class="navy" stroke="#F5F2E9" stroke-width="5" />
+
+    
+    <rect x="260" y="312" width="24" height="62" rx="10" class="orange" stroke="#18283B" stroke-width="7" />
+    <rect x="516" y="312" width="24" height="62" rx="10" class="orange" stroke="#18283B" stroke-width="7" />
+
+    
+    <circle cx="400" cy="332" r="124" class="cream" stroke="#18283B" stroke-width="8" />
+    
+    <path d="M 400 212 A 120 120 0 0 1 516 365 A 108 108 0 0 0 400 232 Z" class="gold" />
+    <path d="M 455 395 A 118 118 0 0 1 355 446 L 375 415 A 95 95 0 0 0 442 385 Z" class="gold" />
+    
+    <circle cx="400" cy="332" r="124" fill="none" stroke="#18283B" stroke-width="8" />
+  </g>
+
+  
+  <circle cx="400" cy="340" r="108" fill="#8BA3AD" stroke="#18283B" stroke-width="8" />
+  <circle cx="400" cy="340" r="98" class="navy" stroke="#18283B" stroke-width="5" />
+
+  
+  <g clip-path="url(#visorClip)">
+    
+    <circle cx="400" cy="340" r="96" class="navy" />
+    <circle cx="425" cy="365" r="75" class="teal" opacity="0.28" />
+
+    
+    <path d="M 322 315 A 82 82 0 0 1 395 256" fill="none" stroke="#8BA3AD" stroke-width="6" stroke-linecap="round" opacity="0.65" />
+
+    
+    <g fill="none" stroke="#F5F2E9" stroke-width="4.5">
+      <ellipse cx="400" cy="340" rx="74" ry="26" transform="rotate(-32 400 340)" />
+      <ellipse cx="400" cy="340" rx="74" ry="26" transform="rotate(32 400 340)" />
+      <ellipse cx="400" cy="340" rx="26" ry="74" transform="rotate(-12 400 340)" />
+    </g>
+
+    
+    <circle cx="400" cy="340" r="15" class="orange" stroke="#18283B" stroke-width="3" />
+    <circle cx="396" cy="336" r="6" class="gold" />
+
+    
+    <circle cx="348" cy="312" r="7" class="teal" stroke="#18283B" stroke-width="2.5" />
+    <circle cx="452" cy="306" r="7.5" class="orange" stroke="#18283B" stroke-width="2.5" />
+    <circle cx="454" cy="368" r="7" class="teal" stroke="#18283B" stroke-width="2.5" />
+    <circle cx="342" cy="374" r="8" class="gold" stroke="#18283B" stroke-width="2.5" />
+    <circle cx="414" cy="396" r="6.5" class="orange" stroke="#18283B" stroke-width="2.5" />
+
+    
+    <path d="M 332 344 Q 332 351 339 351 Q 332 351 332 358 Q 332 351 325 351 Q 332 351 332 344 Z" class="gold" />
+    <path d="M 468 334 Q 468 342 476 342 Q 468 342 468 350 Q 468 342 460 342 Q 468 342 468 334 Z" class="gold" />
+    <circle cx="364" cy="396" r="3" class="cream" />
+  </g>
+
+  
+  <g>
+    
+    <rect x="389" y="446" width="22" height="24" fill="#8BA3AD" stroke="#18283B" stroke-width="6" />
+    
+    <rect x="381" y="468" width="38" height="106" rx="18" class="orange" stroke="#18283B" stroke-width="7" />
+    
+    <rect x="390" y="478" width="8" height="84" rx="4" class="gold" opacity="0.85" />
+  </g>
+
+  
+</svg>

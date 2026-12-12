@@ -1,0 +1,82 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- For the tray icon, NotifyIcon, and the message boxes. There is no other window: see the window process. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Only the x64 file of SkiaSharp's native library, not one for each architecture. The runtimes are installed, never shipped. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\app.ico</ApplicationIcon>
+    <!-- The manifest declares the DPI awareness, whatever Windows Forms advises. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Where captures are sent. A development build can point elsewhere with -p:ServerAddress=… -->
+    <ServerAddress Condition="'$(ServerAddress)' == ''">https://cluenaut.com</ServerAddress>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="ServerAddress" Value="$(ServerAddress)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Both frameworks define an Application, among others: name Windows Forms and GDI+ types explicitly. -->
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- DPAPI, for the device token. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="[10.0.15]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The icons of the tray, at the sizes the screen scalings ask for. -->
+    <EmbeddedResource Include="..\..\assets\tray.ico" LogicalName="tray.ico" />
+    <EmbeddedResource Include="..\..\assets\tray-problem.ico" LogicalName="tray-problem.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cluenaut.Capture\Cluenaut.Capture.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window process is built first, and its own files are copied beside the tray program: see WindowFile. -->
+    <ProjectReference Include="..\Cluenaut.Window\Cluenaut.Window.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      The files of the window process that the two programs do not already share. The window's build output
+      holds more (the Windows App SDK's AI, notification and widget projections, and 40 MB of native files for
+      them, which the window does not load), and the runtimes come from the PC. After a change to the window's
+      packages, start it from a build and check that it opens: a file missing here fails only at run time.
+    -->
+    <WindowFile Include="Cluenaut.Window.exe;Cluenaut.Window.dll;Cluenaut.Window.runtimeconfig.json;Cluenaut.Window.pri;Microsoft.WinUI.dll;Microsoft.InteractiveExperiences.Projection.dll;Microsoft.WindowsAppRuntime.Bootstrap.dll;Microsoft.WindowsAppRuntime.Bootstrap.Net.dll" />
+  </ItemGroup>
+
+  <Target Name="CopyWindowProcess" AfterTargets="Build">
+    <ItemGroup>
+      <WindowSource Include="@(WindowFile->'..\Cluenaut.Window\bin\$(Configuration)\$(TargetFramework)\win-x64\%(Identity)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WindowSource)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- The same files go into the publish folder. -->
+  <Target Name="PublishWindowProcess" AfterTargets="Publish">
+    <ItemGroup>
+      <WindowSource Include="@(WindowFile->'..\Cluenaut.Window\bin\$(Configuration)\$(TargetFramework)\win-x64\%(Identity)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WindowSource)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <ItemGroup>
+    <!-- The licenses of what the package ships: see THIRD-PARTY-NOTICES.md. -->
+    <None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" CopyToPublishDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+    <None Include="..\..\third-party\SkiaSharp-NativeAssets-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" Link="third-party\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Cluenaut.Tray.Tests" />
+  </ItemGroup>
+</Project>
