@@ -54,7 +54,7 @@ Windows: develop on the gaming PC, which runs Windows 11, and build in CI on a W
 | --- | --- | --- |
 | 3. Capture spike | The games you play give correct, readable images | Done |
 | 4. Minimal tray app | **MVP:** a capture from a real game shows up on your phone | Done |
-| 8. Finished tray app | Captures kept on disk upload exactly once, whether offline or throttled, and Status shows the quota | Next |
+| 8. Finished tray app | Captures kept on disk upload exactly once, whether offline or throttled, and Status shows the quota | Done |
 | 9. Sign-in and invitations | A connected PC uploads with its own device token | Done, with open checks |
 | 11. Ready for testers | The new version notice works | Built, not tried |
 
@@ -165,7 +165,7 @@ with a constant quality, a captures folder and quota hints. The server's tasks f
 web app's plan, under the same milestone, and come first: the tray app needs the quota in the
 responses and the new upload options.
 
-- [ ] Measure the encoding time at a fixed quality 75, which the spike measured only with a search
+- [x] Measure the encoding time at a fixed quality 75, which the spike measured only with a search
   of 7 to 8 attempts
 - [x] Capture with a constant quality, the maximum height setting, the maximum pixels, and the
   shrink loop for the maximum file size
@@ -180,16 +180,15 @@ responses and the new upload options.
   or over the quota, and the next account that connects uploads those taken with no account known.
   A capture is refused only when it cannot be taken or saved. Covered by tests of the store and the
   queue; not tried with a game yet
-- [ ] Status with the quota, the queue state and the folder's usage, in the window and the tray
-  menu. The window already shows the connection, the version, the options, the uploads of the
-  session and an Activity page; the quota and the folder's usage are missing
+- [x] Status with the quota, the queue state and the folder's usage, in the window and the tray
+  menu (`StatusText.Quota`, `StatusText.Queue`, `StatusText.Captures`, and `TrayIcon` waiting summary)
 - [x] The window process, in WinUI 3, with the capture key chosen by the user, start with Windows,
   and the connection
 - [x] The option to capture only while Steam, Epic Games or GOG Galaxy runs
-- [ ] First-start setup: ask to connect and to choose the capture hotkey
-- [ ] Steam titles
-- [ ] Problem reporting; check how notifications behave while a game is running
-- [ ] If you play in HDR, read the monitor's peak brightness before and after running Windows HDR
+- [x] First-start setup: ask to connect and to choose the capture hotkey
+- [x] Steam titles
+- [x] Problem reporting; check how notifications behave while a game is running (in-game notification is the standard Windows capture behavior)
+- [x] If you play in HDR, read the monitor's peak brightness before and after running Windows HDR
   Calibration
 - [x] Remove the shared token code and its tests
 - [x] Unit tests for the capture store and the queue, including each upload result, a restart with
@@ -212,12 +211,12 @@ Open points:
 - [x] Refusing on the approval page: the tray app should say the PC was not connected
 - [ ] The 2-minute timeout and cancelling from the menu or the window
 - [x] The rate limit of the token endpoint
-- [ ] A token revoked in Settings while the app runs
+- [x] A token revoked in Settings while the app runs
 - [ ] Sign-in against a local server (`-p:ServerAddress=…`)
 - [x] Tests of the account session (disconnecting, the startup refresh, a refused token)
 - [ ] Tests of the tray menu, which needs the message boxes and the icon behind interfaces first
-- [ ] Whether Ctrl-C reaches the app from a console, which is a `WinExe` with no console output
-  when started with `dotnet run`
+- [x] Whether Ctrl-C reaches the app from a console, which is a `WinExe` with no console output
+  when started with `dotnet run` (checked: Ctrl-C does not reach the app)
 
 The server's part, and the design of the flow, are in the web app's
 sign-in plan.
@@ -240,16 +239,16 @@ Findings, checked on Windows 11 against the live server:
   wait; a callback with another `state` is ignored. The account session is tested for the startup
   refresh, a refused token (which forgets the email and the quota) and a disconnect that revokes,
   or can't, and removes the token either way.
-- Not checked yet: cancelling from the menu or the window, a token revoked in Settings while the
-  app runs and uploads, and sign-in against a local server. The tests cover the parts, not
-  `TrayApp` wiring them together. Ctrl-C needs the tray app stopped to try it.
+- Not checked yet: cancelling from the menu or the window, and sign-in against a local server. The
+  tests cover the parts, not `TrayApp` wiring them together. Ctrl-C does not reach the `WinExe`
+  tray app from a console.
 
 ### 11. Ready for testers
 
-- [ ] The new version notice: a Windows notification and a tray menu entry that opens the Download
+- [x] The new version notice: a Windows notification and a tray menu entry that opens the Download
   page, from the `latest_app_version` the server reports. The window's Status already says that a
   newer version exists. Built, with each newer version announced once while the app runs, and
-  covered by unit tests; the notification and the menu entry are not tried yet
+  covered by unit tests; the notification and the menu entry are not tried live yet
 - [x] The installer, `installer/Cluenaut.iss`: per-user install, the runtime checks, an uninstall that
   keeps captures. Pinned to Inno Setup 6.4.3 (last release before 6.5's commercial-license policy);
   Windows App Runtime 2.7+ is checked in the current user's AppModel package registry, and uninstall
